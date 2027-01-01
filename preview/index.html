@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nutriomedics — Phase 2 Public UI Preview</title>
+  <style>
+    :root {
+      --teal-deep: #085041;
+      --teal-mid: #0F6E56;
+      --teal-bright: #1D9E75;
+      --teal-tint: #eef5f1;
+      --teal-light: #9FE1CB;
+      --amber: #BA7517;
+      --amber-bg: #FEF6E7;
+      --amber-border: #F5D08A;
+      --ink: #1A1A18;
+      --ink-muted: #4A4A45;
+      --ink-faint: #787770;
+      --border: rgba(8, 80, 65, 0.14);
+      --bg: #F6F8F7;
+      --card: #FFFFFF;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: #E7ECE9;
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    /* Mockup toolbar (not part of the real website) */
+    .preview-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 999;
+      background: #14221E;
+      color: #fff;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    .toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .toolbar-label { color: #9FE1CB; font-weight: 600; margin-right: 4px; }
+    .tb-btn {
+      background: rgba(255,255,255,0.09);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .tb-btn:hover { background: rgba(255,255,255,0.18); }
+    .tb-btn.active { background: var(--teal-bright); border-color: var(--teal-bright); color: #05281f; font-weight: 700; }
+
+    /* Viewport frame */
+    .stage { padding: 18px; display: flex; justify-content: center; }
+    .frame {
+      width: 100%;
+      max-width: 1240px;
+      background: var(--bg);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 20px 55px rgba(8, 30, 24, 0.16);
+      border: 1px solid rgba(8, 80, 65, 0.16);
+      transition: max-width 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      min-height: 760px;
+    }
+    .frame.mobile { max-width: 390px; border-radius: 28px; border: 6px solid #1E2825; }
+
+    /* Site Navbar */
+    .site-nav {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--teal-deep); cursor: pointer; }
+    .brand img { height: 42px; width: auto; border-radius: 6px; object-fit: contain; background: #fff; }
+    .brand-text { font-family: Georgia, serif; font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+    .nav-links { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .nav-link {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 0.88rem;
+      font-weight: 500;
+      padding: 7px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .nav-link:hover { background: var(--teal-tint); color: var(--teal-deep); }
+    .nav-link.active { background: var(--teal-tint); color: var(--teal-mid); font-weight: 700; }
+    .nav-cta {
+      background: var(--teal-mid);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mobile-menu-btn {
+      display: none;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 18px;
+      cursor: pointer;
+      color: var(--teal-deep);
+    }
+    .frame.mobile .nav-links { display: none; }
+    .frame.mobile .mobile-menu-btn { display: inline-flex; }
+    .mobile-drawer {
+      display: none;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px 14px;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .frame.mobile .mobile-drawer.open { display: flex; }
+
+    /* Offline Banner */
+    .offline-banner {
+      display: none;
+      background: var(--amber-bg);
+      border-bottom: 1px solid var(--amber-border);
+      color: #6B4105;
+      padding: 10px 24px;
+      font-size: 0.88rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .offline-banner.show { display: flex; }
+    .retry-btn {
+      background: #fff;
+      border: 1px solid var(--amber-border);
+      color: #6B4105;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+
+    /* Main Content */
+    .site-main { flex: 1; padding: 28px 28px 40px; }
+    .frame.mobile .site-main { padding: 18px 16px 32px; }
+    .page-view { display: none; }
+    .page-view.active { display: block; }
+
+    .eyebrow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--teal-mid);
+      margin-bottom: 8px;
+    }
+    h1, h2 { font-family: Georgia, "Times New Roman", serif; color: var(--ink); line-height: 1.18; }
+    h1 { font-size: clamp(1.9rem, 3.2vw, 2.7rem); margin-bottom: 12px; }
+    h2 { font-size: 1.5rem; margin-bottom: 10px; }
+    .lead { color: var(--ink-muted); font-size: 0.98rem; line-height: 1.65; max-width: 600px; }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 28px;
+      align-items: center;
+      margin-bottom: 36px;
+    }
+    .frame.mobile .hero-grid { grid-template-columns: 1fr; gap: 18px; }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+    .btn-primary {
+      background: var(--teal-mid);
+      color: #fff;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--teal-deep);
+      border: 1.5px solid var(--teal-mid);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .hero-card {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      height: 300px;
+      box-shadow: 0 12px 30px rgba(8, 80, 65, 0.14);
+    }
+    .frame.mobile .hero-card { height: 220px; }
+    .hero-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hero-card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(8, 45, 36, 0.86) 0%, rgba(8, 45, 36, 0.18) 65%);
+      color: #fff;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .pill {
+      display: inline-block;
+      background: rgba(159, 225, 203, 0.25);
+      border: 1px solid rgba(159, 225, 203, 0.5);
+      color: #E8FFF6;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      width: fit-content;
+      margin-bottom: 6px;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--teal-tint);
+      color: var(--teal-deep);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 18px; }
+    .frame.mobile .grid-3, .frame.mobile .grid-2 { grid-template-columns: 1fr; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card img { width: 100%; height: 150px; object-fit: cover; display: block; }
+    .card-body { padding: 16px; }
+    .card h3 { font-size: 1.03rem; margin-bottom: 6px; color: var(--ink); }
+    .card p { font-size: 0.88rem; color: var(--ink-muted); line-height: 1.55; }
+
+    /* Filters */
+    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 6px; }
+    .filter-pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+    .filter-pill.active { background: var(--teal-mid); color: #fff; border-color: var(--teal-mid); }
+
+    /* Skeleton Loader */
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .skel {
+      background: linear-gradient(90deg, #e7eeeb 25%, #f3f7f5 50%, #e7eeeb 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite linear;
+      border-radius: 8px;
+    }
+    .skel-block { display: none; }
+    .frame.loading .real-data { display: none !important; }
+    .frame.loading .skel-block { display: block !important; }
+
+    /* Contact form */
+    .form-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 5px; color: var(--ink); }
+    .field input, .field textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: #fff;
+    }
+    .field input:disabled, .field textarea:disabled { background: #F1F3F2; color: #8A8E8C; cursor: not-allowed; }
+    .submit-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 999px;
+      border: none;
+      background: var(--teal-mid);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+    .submit-btn:disabled { background: #9AA3A0; cursor: not-allowed; }
+
+    /* Footer (static, NOT fixed over content) */
+    .site-footer {
+      background: var(--teal-tint);
+      border-top: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Preview controls (outside the site design) -->
+  <div class="preview-toolbar">
+    <div class="toolbar-group">
+      <span class="toolbar-label">Viewport:</span>
+      <button class="tb-btn active" onclick="setViewport('desktop', this)">Desktop</button>
+      <button class="tb-btn" onclick="setViewport('mobile', this)">Mobile (390px)</button>
+    </div>
+    <div class="toolbar-group">
+      <span class="toolbar-label">API State:</span>
+      <button class="tb-btn active" onclick="setState('online', this)">Online</button>
+      <button class="tb-btn" onclick="setState('loading', this)">Skeleton Loading</button>
+      <button class="tb-btn" onclick="setState('offline', this)">Backend Offline</button>
+    </div>
+    <div class="toolbar-group" style="font-size:12px;color:#cbd5d1;">
+      Uses your exact <strong style="color:#fff;">app-logo.jpeg</strong> &amp; photos
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="frame" id="frame">
+
+      <!-- Real Nutriomedics Header -->
+      <header class="site-nav">
+        <a class="brand" onclick="showPage('home')">
+          <img src="./app-logo.jpeg" alt="Nutriomedics Logo">
+          <span class="brand-text">Nutriomedics</span>
+        </a>
+        <nav class="nav-links" id="desktopNav">
+          <button class="nav-link active" data-page="home" onclick="showPage('home')">Home</button>
+          <button class="nav-link" data-page="about" onclick="showPage('about')">About</button>
+          <button class="nav-link" data-page="products" onclick="showPage('products')">Products</button>
+          <button class="nav-link" data-page="services" onclick="showPage('services')">Services</button>
+          <button class="nav-link" data-page="research" onclick="showPage('research')">Research</button>
+          <button class="nav-link" data-page="partnerships" onclick="showPage('partnerships')">Partnerships</button>
+          <button class="nav-link" data-page="blog" onclick="showPage('blog')">Blog</button>
+          <button class="nav-cta" data-page="contact" onclick="showPage('contact')">Contact</button>
+        </nav>
+        <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Toggle menu">☰</button>
+      </header>
+
+      <div class="mobile-drawer" id="mobileDrawer">
+        <button class="nav-link active" data-page="home" onclick="showPage('home')">Home</button>
+        <button class="nav-link" data-page="about" onclick="showPage('about')">About</button>
+        <button class="nav-link" data-page="products" onclick="showPage('products')">Products</button>
+        <button class="nav-link" data-page="services" onclick="showPage('services')">Services</button>
+        <button class="nav-link" data-page="research" onclick="showPage('research')">Research</button>
+        <button class="nav-link" data-page="partnerships" onclick="showPage('partnerships')">Partnerships</button>
+        <button class="nav-link" data-page="blog" onclick="showPage('blog')">Blog</button>
+        <button class="nav-cta" style="margin-top:6px;" onclick="showPage('contact')">Contact</button>
+      </div>
+
+      <!-- Offline Fallback Banner -->
+      <div class="offline-banner" id="offlineBanner" role="status">
+        <span><strong>Offline mode:</strong> Live server is temporarily unavailable. Showing saved content — actions that need the server are paused.</span>
+        <button class="retry-btn" onclick="alert('In the real app, this retries the API health check.')">Retry</button>
+      </div>
+
+      <main class="site-main">
+
+        <!-- HOME -->
+        <section class="page-view active" id="page-home">
+          <div class="hero-grid">
+            <div>
+              <div class="eyebrow">Clinical Nutrition · Tanzania</div>
+              <h1>Evidence-Based Medical Nutrition for Africa</h1>
+              <p class="lead">Specialised clinical nutrition consultancy, therapeutic formulation, and research tailored to hospitals, clinics, and communities across East Africa.</p>
+              <div class="btn-row">
+                <button class="btn-primary" onclick="showPage('products')">Explore Products</button>
+                <button class="btn-outline" onclick="showPage('research')">Our Research</button>
+              </div>
+            </div>
+            <div class="hero-card real-data">
+              <img src="./service.jpeg" alt="Clinical Nutrition Services">
+              <div class="hero-card-overlay">
+                <span class="pill">Our Services</span>
+                <h3 style="font-family:Georgia,serif;font-size:1.35rem;margin-bottom:4px;">Clinical Nutrition Services</h3>
+                <p style="font-size:0.84rem;opacity:0.9;">Tailored consultancy and formulation for healthcare providers.</p>
+              </div>
+            </div>
+            <div class="skel-block hero-card skel"></div>
+          </div>
+
+          <h2>Featured Highlights</h2>
+          <div class="grid-3 real-data">
+            <div class="card">
+              <img src="./prod.jpeg" alt="Products">
+              <div class="card-body">
+                <span class="badge">Products</span>
+                <h3>Therapeutic Formulations</h3>
+                <p>Evidence-backed nutrition products designed for chronic disease care.</p>
+              </div>
+            </div>
+            <div class="card">
+              <img src="./research.jpeg" alt="Research">
+              <div class="card-body">
+                <span class="badge">Research</span>
+                <h3>Clinical Studies</h3>
+                <p>Rigorous nutritional assessments addressing chronic disease burdens.</p>
+              </div>
+            </div>
+            <div class="card">
+              <img src="./partner.jpeg" alt="Partnerships">
+              <div class="card-body">
+                <span class="badge">Partnerships</span>
+                <h3>Strategic Collaborations</h3>
+                <p>Working alongside global institutions and healthcare organisations.</p>
+              </div>
+            </div>
+          </div>
+          <div class="grid-3 skel-block">
+            <div class="card" style="padding:16px;"><div class="skel" style="height:130px;margin-bottom:12px;"></div><div class="skel" style="height:16px;width:60%;margin-bottom:8px;"></div><div class="skel" style="height:12px;width:90%;"></div></div>
+            <div class="card" style="padding:16px;"><div class="skel" style="height:130px;margin-bottom:12px;"></div><div class="skel" style="height:16px;width:55%;margin-bottom:8px;"></div><div class="skel" style="height:12px;width:85%;"></div></div>
+            <div class="card" style="padding:16px;"><div class="skel" style="height:130px;margin-bottom:12px;"></div><div class="skel" style="height:16px;width:65%;margin-bottom:8px;"></div><div class="skel" style="height:12px;width:88%;"></div></div>
+          </div>
+        </section>
+
+        <!-- ABOUT -->
+        <section class="page-view" id="page-about">
+          <div class="eyebrow">Who We Are</div>
+          <h1>About Nutriomedics</h1>
+          <p class="lead">Integrating clinical medicine with therapeutic nutrition to build sustainable, locally adaptable health solutions for Tanzania and Africa.</p>
+          <div class="grid-2" style="margin-top:22px;">
+            <div class="card"><div class="card-body">
+              <span class="badge">Core Values</span>
+              <h3>What Guides Our Work</h3>
+              <p>• Evidence-based innovation at every formulation step<br>• Patient safety as a non-negotiable foundation<br>• Integrity, transparency, and scientific collaboration<br>• Sustainable, locally adaptable solutions for Africa</p>
+            </div></div>
+            <div class="card"><div class="card-body">
+              <span class="badge">Frequently Asked Questions</span>
+              <h3>Quick Answers</h3>
+              <p><strong>What services do you offer?</strong> Clinical nutrition consultancy, therapeutic formulation, research, and partnerships.<br><br><strong>How can I partner?</strong> Use our contact form or email <code>info@nutriomedics.co.tz</code>.</p>
+            </div></div>
+          </div>
+        </section>
+
+        <!-- PRODUCTS -->
+        <section class="page-view" id="page-products">
+          <div class="eyebrow">Product Catalog</div>
+          <h1>Our Products</h1>
+          <p class="lead">Browse therapeutic nutrition solutions curated from live data—or saved fallback data when offline.</p>
+          <div class="filter-row">
+            <button class="filter-pill active">All</button>
+            <button class="filter-pill">Clinical</button>
+            <button class="filter-pill">Metabolic</button>
+            <button class="filter-pill">Paediatric</button>
+          </div>
+          <div class="grid-3 real-data">
+            <div class="card"><img src="./prod.jpeg" alt="Product"><div class="card-body"><span class="badge">Featured</span><h3>Product Card 1</h3><p>Short tagline and clinical benefits summary loaded from <code>/api/products</code>.</p></div></div>
+            <div class="card"><img src="./service.jpeg" alt="Product"><div class="card-body"><span class="badge">Active</span><h3>Product Card 2</h3><p>Category badge, clear hierarchy, and smooth mobile stacking.</p></div></div>
+            <div class="card"><img src="./research.jpeg" alt="Product"><div class="card-body"><span class="badge">Active</span><h3>Product Card 3</h3><p>Supports Cloudinary URLs directly with fast lazy image loading.</p></div></div>
+          </div>
+          <div class="grid-3 skel-block">
+            <div class="card" style="padding:16px;"><div class="skel" style="height:140px;margin-bottom:12px;"></div><div class="skel" style="height:16px;width:55%;margin-bottom:8px;"></div><div class="skel" style="height:12px;width:90%;"></div></div>
+            <div class="card" style="padding:16px;"><div class="skel" style="height:140px;margin-bottom:12px;"></div><div class="skel" style="height:16px;width:50%;margin-bottom:8px;"></div><div class="skel" style="height:12px;width:85%;"></div></div>
+            <div class="card" style="padding:16px;"><div class="skel" style="height:140px;margin-bottom:12px;"></div><div class="skel" style="height:16px;width:60%;margin-bottom:8px;"></div><div class="skel" style="height:12px;width:80%;"></div></div>
+          </div>
+        </section>
+
+        <!-- SERVICES -->
+        <section class="page-view" id="page-services">
+          <div class="eyebrow">What We Offer</div>
+          <h1>Clinical Nutrition Services</h1>
+          <div class="grid-2 real-data">
+            <div class="card"><div class="card-body"><span class="badge">Consultancy</span><h3>Hospital &amp; Clinic Nutrition</h3><p>Evidence-based dietary planning and patient care protocols.</p></div></div>
+            <div class="card"><div class="card-body"><span class="badge">Formulation</span><h3>Therapeutic Formulation</h3><p>Locally adapted nutritional formulas built with scientific rigour.</p></div></div>
+          </div>
+          <div class="grid-2 skel-block">
+            <div class="card" style="padding:18px;"><div class="skel" style="height:16px;width:45%;margin-bottom:10px;"></div><div class="skel" style="height:12px;width:90%;"></div></div>
+            <div class="card" style="padding:18px;"><div class="skel" style="height:16px;width:50%;margin-bottom:10px;"></div><div class="skel" style="height:12px;width:85%;"></div></div>
+          </div>
+        </section>
+
+        <!-- RESEARCH -->
+        <section class="page-view" id="page-research">
+          <div class="eyebrow">Science &amp; Evidence</div>
+          <h1>Research Areas</h1>
+          <div class="grid-2 real-data">
+            <div class="card"><img src="./research.jpeg" alt="Research"><div class="card-body"><span class="badge">Chronic Care</span><h3>Metabolic &amp; Chronic Disease Nutrition</h3><p>Evaluating targeted nutrition therapy for diabetes, renal, and cardiovascular conditions.</p></div></div>
+            <div class="card"><img src="./service.jpeg" alt="Research"><div class="card-body"><span class="badge">Public Health</span><h3>Micronutrient &amp; Paediatric Studies</h3><p>Field research and evidence-based interventions across East African communities.</p></div></div>
+          </div>
+          <div class="grid-2 skel-block">
+            <div class="card" style="padding:18px;"><div class="skel" style="height:130px;margin-bottom:12px;"></div><div class="skel" style="height:16px;width:55%;"></div></div>
+            <div class="card" style="padding:18px;"><div class="skel" style="height:130px;margin-bottom:12px;"></div><div class="skel" style="height:16px;width:50%;"></div></div>
+          </div>
+        </section>
+
+        <!-- PARTNERSHIPS -->
+        <section class="page-view" id="page-partnerships">
+          <div class="eyebrow">Collaborate With Us</div>
+          <h1>Strategic Partnerships</h1>
+          <div class="grid-2 real-data">
+            <div class="card"><img src="./partner.jpeg" alt="Partnership"><div class="card-body"><span class="badge">Institution</span><h3>Research &amp; Academic Partners</h3><p>Joint clinical research and data-driven nutritional innovation.</p></div></div>
+            <div class="card"><img src="./prod.jpeg" alt="Healthcare"><div class="card-body"><span class="badge">Healthcare</span><h3>Hospitals &amp; Distribution</h3><p>Partnering with healthcare providers to deliver safe nutrition solutions.</p></div></div>
+          </div>
+          <div class="grid-2 skel-block">
+            <div class="card" style="padding:18px;"><div class="skel" style="height:130px;margin-bottom:12px;"></div><div class="skel" style="height:16px;width:55%;"></div></div>
+            <div class="card" style="padding:18px;"><div class="skel" style="height:130px;margin-bottom:12px;"></div><div class="skel" style="height:16px;width:50%;"></div></div>
+          </div>
+        </section>
+
+        <!-- BLOG -->
+        <section class="page-view" id="page-blog">
+          <div class="eyebrow">News &amp; Publications</div>
+          <h1>Blog &amp; Resources</h1>
+          <div class="grid-2 real-data">
+            <div class="card"><div class="card-body"><span class="badge">Published</span><h3>Clinical Nutrition Insights</h3><p>Readable article layout with optional downloadable PDF/document link.</p></div></div>
+            <div class="card"><div class="card-body"><span class="badge">Resource</span><h3>Community Health Updates</h3><p>Shows cached summaries cleanly when the backend is sleeping.</p></div></div>
+          </div>
+          <div class="grid-2 skel-block">
+            <div class="card" style="padding:18px;"><div class="skel" style="height:16px;width:55%;margin-bottom:10px;"></div><div class="skel" style="height:12px;width:90%;"></div></div>
+            <div class="card" style="padding:18px;"><div class="skel" style="height:16px;width:50%;margin-bottom:10px;"></div><div class="skel" style="height:12px;width:85%;"></div></div>
+          </div>
+        </section>
+
+        <!-- CONTACT -->
+        <section class="page-view" id="page-contact">
+          <div class="eyebrow">Get In Touch</div>
+          <h1>Contact Nutriomedics</h1>
+          <div class="grid-2" style="margin-top:18px;">
+            <div class="card"><div class="card-body">
+              <span class="badge">Direct Contact (Always Available)</span>
+              <h3>Reach Our Team</h3>
+              <p style="margin-top:10px;"><strong>Email:</strong> info@nutriomedics.co.tz<br><strong>Location:</strong> Dodoma, Tanzania<br><strong>Response time:</strong> 1–2 business days</p>
+              <p style="margin-top:14px;font-size:0.84rem;color:var(--ink-faint);">Direct email stays available even when the API server is offline.</p>
+            </div></div>
+            <div class="form-card">
+              <div class="field"><label>Full Name</label><input type="text" placeholder="Your name" class="api-input"></div>
+              <div class="field"><label>Email</label><input type="email" placeholder="you@example.com" class="api-input"></div>
+              <div class="field"><label>Subject</label><input type="text" placeholder="How can we help?" class="api-input"></div>
+              <div class="field"><label>Message</label><textarea rows="3" placeholder="Write your message..." class="api-input"></textarea></div>
+              <button class="submit-btn" id="contactSubmitBtn">Send Message</button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Real footer wording, upgraded from fixed to static -->
+      <footer class="site-footer">
+        <span>© 2026 Nutriomedics Company Limited · Dodoma, Tanzania</span>
+        <span style="opacity:0.65;">Admin Login ↗</span>
+      </footer>
+
+    </div>
+  </div>
+
+  <script>
+    function showPage(page) {
+      document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + page).classList.add('active');
+      document.querySelectorAll('[data-page]').forEach(el => {
+        el.classList.toggle('active', el.getAttribute('data-page') === page);
+      });
+      document.getElementById('mobileDrawer').classList.remove('open');
+    }
+
+    function setViewport(mode, btn) {
+      const frame = document.getElementById('frame');
+      frame.classList.toggle('mobile', mode === 'mobile');
+      btn.parentElement.querySelectorAll('.tb-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function setState(state, btn) {
+      const frame = document.getElementById('frame');
+      const banner = document.getElementById('offlineBanner');
+      const submitBtn = document.getElementById('contactSubmitBtn');
+      const inputs = document.querySelectorAll('.api-input');
+
+      frame.classList.remove('loading');
+      banner.classList.remove('show');
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Send Message';
+      inputs.forEach(i => i.disabled = false);
+
+      if (state === 'loading') {
+        frame.classList.add('loading');
+      } else if (state === 'offline') {
+        banner.classList.add('show');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Send Message (Unavailable Offline)';
+        inputs.forEach(i => i.disabled = true);
+      }
+
+      btn.parentElement.querySelectorAll('.tb-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobileDrawer').classList.toggle('open');
+    }
+  </script>
+</body>
+</html>
