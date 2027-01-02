@@ -23,7 +23,6 @@ export function ApiStatusProvider({ children }: { children: React.ReactNode }) {
   const [status, setStatus] = useState<ApiStatus>('checking');
 
   const retry = useCallback(async () => {
-    setStatus('checking');
     try {
       await apiRequest('/api/health', { timeoutMs: 4000 });
       setStatus('online');
@@ -34,9 +33,22 @@ export function ApiStatusProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  // Initial check + automatic reconnect when browser network comes back
   useEffect(() => {
     void retry();
+    const onOnline = () => void retry();
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
   }, [retry]);
+
+  // Silent automatic background check while offline (no manual button needed)
+  useEffect(() => {
+    if (status !== 'offline') return;
+    const timer = window.setInterval(() => {
+      void retry();
+    }, 15000);
+    return () => window.clearInterval(timer);
+  }, [status, retry]);
 
   const markOffline = useCallback(() => setStatus('offline'), []);
   const markOnline = useCallback(() => setStatus('online'), []);

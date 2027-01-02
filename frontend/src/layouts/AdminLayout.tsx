@@ -18,7 +18,7 @@ const ADMIN_LINKS = [
 
 export function AdminLayout() {
   const { user, logout } = useAuth();
-  const { status, isOffline, retry } = useApiStatus();
+  const { status, isOffline } = useApiStatus();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const navigate = useNavigate();
 
@@ -81,11 +81,6 @@ export function AdminLayout() {
             <span className={`status-pill ${isOffline ? 'status-offline' : 'status-online'}`}>
               {isOffline ? 'API Offline' : status === 'checking' ? 'Checking...' : 'API Online'}
             </span>
-            {isOffline && (
-              <button type="button" className="btn btn-outline btn-sm" onClick={() => void retry()}>
-                Retry
-              </button>
-            )}
           </div>
         </header>
 

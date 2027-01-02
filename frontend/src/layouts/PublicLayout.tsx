@@ -1,12 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { OfflineBanner } from '../components/OfflineBanner';
 
-const NAV_ITEMS = [
+const PRIMARY_LINKS = [
   { to: '/', label: 'Home', end: true },
   { to: '/about', label: 'About' },
   { to: '/products', label: 'Products' },
   { to: '/services', label: 'Services' },
+];
+
+const MORE_LINKS = [
   { to: '/research', label: 'Research' },
   { to: '/partnerships', label: 'Partnerships' },
   { to: '/blog', label: 'Blog' },
@@ -14,9 +17,12 @@ const NAV_ITEMS = [
 
 export function PublicLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
   const { pathname } = useLocation();
   const isHome = pathname === '/';
+  const isMoreActive = MORE_LINKS.some((l) => pathname.startsWith(l.to));
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -27,22 +33,29 @@ export function PublicLayout() {
 
   useEffect(() => {
     setMenuOpen(false);
+    setMoreOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    function handleOutside(e: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setMoreOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, []);
 
   return (
     <div className="app-shell">
       <header className={`site-nav${scrolled ? ' scrolled' : ''}`}>
         <div className="container nav-inner">
-          <Link to="/" className="brand">
-            <img src="/assets/images/app-logo.jpeg" alt="Nutriomedics Logo" />
-            <div className="brand-text-wrap">
-              <span className="brand-name">Nutriomedics</span>
-              <span className="brand-sub">Clinical Nutraceuticals</span>
-            </div>
+          <Link to="/" className="brand" aria-label="Nutriomedics Home">
+            <img src="/assets/images/app-logo.jpeg" alt="Nutriomedics" />
           </Link>
 
           <nav className="nav-links" aria-label="Main navigation">
-            {NAV_ITEMS.map((item) => (
+            {PRIMARY_LINKS.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
@@ -52,6 +65,37 @@ export function PublicLayout() {
                 {item.label}
               </NavLink>
             ))}
+
+            <div className="nav-dropdown-wrap" ref={dropdownRef}>
+              <button
+                type="button"
+                className={`nav-link${isMoreActive ? ' active' : ''}`}
+                aria-expanded={moreOpen}
+                aria-haspopup="menu"
+                onClick={() => setMoreOpen((o) => !o)}
+              >
+                More
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+                  <polyline points={moreOpen ? '18 15 12 9 6 15' : '6 9 12 15 18 9'} />
+                </svg>
+              </button>
+
+              {moreOpen && (
+                <div className="nav-dropdown-menu" role="menu">
+                  {MORE_LINKS.map((item) => (
+                    <NavLink
+                      key={item.to}
+                      to={item.to}
+                      role="menuitem"
+                      className={({ isActive }) => `nav-dropdown-item${isActive ? ' active' : ''}`}
+                    >
+                      {item.label}
+                    </NavLink>
+                  ))}
+                </div>
+              )}
+            </div>
+
             <NavLink to="/contact" className="nav-cta">
               Contact Us
             </NavLink>
@@ -81,11 +125,11 @@ export function PublicLayout() {
 
         {menuOpen && (
           <nav className="mobile-drawer" aria-label="Mobile navigation">
-            {NAV_ITEMS.map((item) => (
+            {[...PRIMARY_LINKS, ...MORE_LINKS].map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
-                end={item.end}
+                end={item.to === '/'}
                 className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
               >
                 {item.label}
@@ -119,10 +163,9 @@ export function PublicLayout() {
           <div className="footer-grid">
             <div>
               <div className="footer-brand">
-                <img src="/assets/images/app-logo.jpeg" alt="Nutriomedics Logo" />
-                <strong>Nutriomedics</strong>
+                <img src="/assets/images/app-logo.jpeg" alt="Nutriomedics" />
               </div>
-              <p style={{ maxWidth: 340, lineHeight: 1.65 }}>
+              <p style={{ maxWidth: 360, lineHeight: 1.6 }}>
                 Transforming nutrition into clinical therapy through evidence-based nutraceuticals
                 and medical nutrition solutions designed for Africa.
               </p>

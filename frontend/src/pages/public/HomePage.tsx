@@ -235,11 +235,12 @@ export function HomePage() {
                 src={resolveImageUrl(currentSlide.imageUrl)}
                 alt={currentSlide.title}
               />
-              <div className="nm-carousel-overlay">
-                <span className="nm-slide-tag">{currentSlide.tag}</span>
-                <h2 className="nm-slide-title">{currentSlide.title}</h2>
-                <p className="nm-slide-desc">{currentSlide.description}</p>
-              </div>
+            </div>
+
+            <div className="nm-carousel-caption">
+              <span className="nm-slide-tag">{currentSlide.tag}</span>
+              <h2 className="nm-slide-title">{currentSlide.title}</h2>
+              <p className="nm-slide-desc">{currentSlide.description}</p>
             </div>
 
             <div className="nm-carousel-progress" aria-hidden="true">
@@ -448,11 +449,11 @@ export function HomePage() {
       <section id="impact" className="nm-impact-section">
         <div className="container nm-impact-box">
           <svg
-            width="42"
-            height="42"
+            width="40"
+            height="40"
             viewBox="0 0 24 24"
             fill="currentColor"
-            style={{ color: 'var(--teal-light)', opacity: 0.7 }}
+            style={{ color: 'var(--brand-orange)', opacity: 0.95 }}
             aria-hidden="true"
           >
             <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
@@ -577,7 +578,7 @@ export function HomePage() {
               </a>
             </div>
 
-            <Link to="/contact" className="btn btn-primary">
+            <Link to="/contact" className="btn btn-accent">
               Contact Us →
             </Link>
           </div>
