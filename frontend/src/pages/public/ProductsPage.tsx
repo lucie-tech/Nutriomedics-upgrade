@@ -48,7 +48,7 @@ export function ProductsPage() {
           {filtered.map((product) => (
             <article key={product.id} className="card">
               <img
-                className="card-img"
+                className="card-img product-img"
                 src={resolveImageUrl(product.imageUrl)}
                 alt={product.name}
                 loading="lazy"

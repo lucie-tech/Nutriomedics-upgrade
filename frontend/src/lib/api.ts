@@ -1,7 +1,7 @@
 const TOKEN_KEY = 'nutriomedics_token';
 const USER_KEY = 'nutriomedics_admin';
 
-export const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/$/, '');
+export const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8001').replace(/\/$/, '');
 
 export class ApiError extends Error {
   status: number;
