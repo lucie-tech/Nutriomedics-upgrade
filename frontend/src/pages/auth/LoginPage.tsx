@@ -42,9 +42,9 @@ export function LoginPage() {
       <form className="form-card" style={{ width: '100%', maxWidth: 420 }} onSubmit={handleSubmit}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 18 }}>
           <img
-            src="/assets/images/app-logo.jpeg"
+            src="/assets/images/logo-navy-gold.png"
             alt="Nutriomedics Logo"
-            style={{ height: 42, borderRadius: 6 }}
+            style={{ height: 48, width: 'auto' }}
           />
           <div>
             <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '1.6rem', lineHeight: 1.1 }}>

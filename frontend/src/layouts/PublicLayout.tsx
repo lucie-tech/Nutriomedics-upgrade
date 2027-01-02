@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { BrandLogo } from '../components/BrandLogo';
 import { OfflineBanner } from '../components/OfflineBanner';
 
 const PRIMARY_LINKS = [
@@ -51,7 +52,7 @@ export function PublicLayout() {
       <header className={`site-nav${scrolled ? ' scrolled' : ''}`}>
         <div className="container nav-inner">
           <Link to="/" className="brand" aria-label="Nutriomedics Home">
-            <img src="/assets/images/app-logo.jpeg" alt="Nutriomedics" />
+            <BrandLogo height={52} />
           </Link>
 
           <nav className="nav-links" aria-label="Main navigation">
@@ -163,7 +164,7 @@ export function PublicLayout() {
           <div className="footer-grid">
             <div>
               <div className="footer-brand">
-                <img src="/assets/images/app-logo.jpeg" alt="Nutriomedics" />
+                <BrandLogo height={48} />
               </div>
               <p style={{ maxWidth: 360, lineHeight: 1.6 }}>
                 Transforming nutrition into clinical therapy through evidence-based nutraceuticals

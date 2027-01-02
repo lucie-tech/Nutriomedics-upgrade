@@ -31,7 +31,7 @@ export function AdminLayout() {
     <div className="admin-shell">
       <aside className={`admin-sidebar${sidebarOpen ? ' open' : ''}`} aria-label="Admin menu">
         <div className="admin-brand">
-          <img src="/assets/images/app-logo.jpeg" alt="Nutriomedics Logo" />
+          <img src="/assets/images/logo-navy-gold.png" alt="Nutriomedics Logo" />
           <strong style={{ fontFamily: 'var(--font-display)', fontSize: '1.15rem' }}>
             Nutriomedics
           </strong>
